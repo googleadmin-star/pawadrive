@@ -1,0 +1,25 @@
+<?php
+
+namespace App\Http\Middleware;
+
+use Closure;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
+
+class GoogleAuthentication
+{
+    public function handle(Request $request, Closure $next): Response
+    {
+        if (!auth()->check()) {
+            return redirect()->route('login');
+        }
+
+        $user = auth()->user();
+        if (!$user->is_active) {
+            auth()->logout();
+            return redirect()->route('login')->withErrors(['email' => 'Your account has been deactivated.']);
+        }
+
+        return $next($request);
+    }
+}
